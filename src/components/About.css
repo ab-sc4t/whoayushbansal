@@ -1,0 +1,78 @@
+.about__grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: clamp(32px, 6vw, 96px);
+}
+
+.about__lead h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  position: sticky;
+  top: 120px;
+}
+
+.about__line {
+  display: block;
+  color: var(--ink);
+  transition: color 0.1s linear;
+}
+
+.about__body p {
+  font-size: clamp(16px, 1.4vw, 18px);
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.about__body p + p {
+  margin-top: 22px;
+}
+
+.about__edu {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.about__edu-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.about__edu-row:last-child {
+  border-bottom: none;
+}
+
+.about__edu-school {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.about__edu-detail {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.about__edu-period {
+  font-size: 12px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .about__grid {
+    grid-template-columns: 1fr;
+  }
+  .about__lead h2 {
+    position: static;
+  }
+  .about__edu-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}

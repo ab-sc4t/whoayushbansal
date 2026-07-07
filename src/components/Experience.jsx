@@ -1,0 +1,134 @@
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "../lib/gsap.js";
+import { experience } from "../data/resume.js";
+import "./Experience.css";
+
+const COUNT = experience.length;
+
+export default function Experience() {
+  const section = useRef(null);
+  const track = useRef(null);
+
+  useGSAP(
+    () => {
+      const cards = gsap.utils.toArray(".exp__card");
+
+      // One card fully in focus at a time, neighbors dimmed and slightly
+      // scaled down. Vertical scroll drives the horizontal track on every
+      // viewport size — the card layout switches to a stacked column on
+      // small screens (see CSS) so it still fits.
+      gsap.set(cards, {
+        opacity: (i) => (i === 0 ? 1 : 0.25),
+        scale: (i) => (i === 0 ? 1 : 0.92),
+      });
+
+      let active = 0;
+      const focus = (index) => {
+        if (index === active) return;
+        active = index;
+        cards.forEach((card, i) => {
+          gsap.to(card, {
+            opacity: i === index ? 1 : 0.25,
+            scale: i === index ? 1 : 0.92,
+            duration: 0.45,
+            ease: "power2.out",
+          });
+        });
+      };
+
+      const getDistance = () =>
+        track.current.scrollWidth - track.current.parentElement.offsetWidth;
+
+      const tween = gsap.to(track.current, {
+        x: () => -getDistance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section.current,
+          start: "top top",
+          end: () => `+=${getDistance() * 1.15}`,
+          scrub: 0.7,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          snap: {
+            snapTo: 1 / (COUNT - 1),
+            duration: { min: 0.2, max: 0.5 },
+            ease: "power1.inOut",
+          },
+          onUpdate: (self) => {
+            focus(Math.round(self.progress * (COUNT - 1)));
+          },
+        },
+      });
+
+      return () => {
+        tween.scrollTrigger?.kill();
+      };
+    },
+    { scope: section }
+  );
+
+  return (
+    <section id="experience" className="section exp" ref={section}>
+      <div className="exp__viewport">
+        <div className="container exp__head">
+          <div className="section-heading">
+            <p className="eyebrow">Experience</p>
+            <span className="section-index">02</span>
+          </div>
+
+          <div className="exp__headline">
+            <h2>
+              Five roles, one constant: <span className="accent">ship it. then make it faster.</span>
+            </h2>
+            <p className="exp__hint mono">scroll to step through →</p>
+          </div>
+        </div>
+
+        <div className="exp__track" ref={track}>
+          {experience.map((job, i) => (
+            <article className="exp__card" key={job.id}>
+              <div className="exp__card-inner">
+                <span className="exp__card-watermark mono" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+
+                <div className="exp__card-meta">
+                  <span className="mono exp__card-dates">
+                    {job.start} — {job.end}
+                    {job.current && <span className="exp__live" aria-hidden="true" />}
+                  </span>
+                  <h3 className="exp__card-role">{job.role}</h3>
+                  <p className="exp__card-company mono">{job.company}</p>
+
+                  <div className="exp__card-stack">
+                    {job.stack.map((s) => (
+                      <span className="tag" key={s}>
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="exp__card-content">
+                  {job.summary && <p className="exp__card-summary">{job.summary}</p>}
+                  {job.bullets.length > 0 && (
+                    <ul className="exp__card-bullets">
+                      {job.bullets.map((b, bi) => (
+                        <li key={bi}>{b}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {!job.summary && job.bullets.length === 0 && (
+                    <p className="exp__card-summary exp__card-incoming">Just getting started check back soon.</p>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

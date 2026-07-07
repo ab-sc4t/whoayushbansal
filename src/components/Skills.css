@@ -1,0 +1,94 @@
+.skills {
+  background: #fffaf0;
+  overflow: hidden;
+}
+
+.skills .eyebrow::before {
+  background: var(--accent-yellow-ink);
+}
+
+.skills__head {
+  margin-bottom: clamp(28px, 5vw, 48px);
+}
+
+/* -------------------------------------------------
+   Marquee wall — full-bleed diagonal bands.
+   Each row is a wide rotated element with its own
+   overflow:hidden so children clip to the diagonal
+   band shape. Section overflow:hidden clips the ends.
+   ------------------------------------------------- */
+.skills__marquee {
+  display: flex;
+  flex-direction: column;
+  padding: 60px 0 80px;
+  overflow: hidden;
+}
+
+.skills__row {
+  position: relative;
+  width: 140%;
+  margin-left: -20%;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  transform: rotate(var(--tilt, 0deg));
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(20, 22, 26, 0.07);
+  flex-shrink: 0;
+}
+
+.skills__row:nth-child(odd) {
+  background: var(--accent-yellow-soft);
+}
+
+.skills__row:nth-child(even) {
+  background: #fff;
+}
+
+.skills__row:hover .skills__row-track {
+  animation-play-state: paused;
+}
+
+.skills__row-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  padding: 0 24px;
+  animation-name: skills-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.skills__pill {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 8px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@keyframes skills-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 700px) {
+  .skills__row {
+    height: 58px;
+  }
+  .skills__pill {
+    font-size: 12px;
+    padding: 7px 13px;
+  }
+}
