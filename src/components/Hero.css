@@ -7,22 +7,6 @@
   overflow: hidden;
 }
 
-.hero__ghost {
-  position: absolute;
-  top: 8%;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: clamp(90px, 22vw, 320px);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--line);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-}
-
 .hero__inner {
   position: relative;
   z-index: 1;

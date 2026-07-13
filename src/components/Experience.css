@@ -183,10 +183,11 @@
 }
 
 /* -------------------------------------------------
-   Mobile — same vertical-scroll-driven horizontal
-   track as desktop, but each card's meta + content
-   stack in a column since they no longer fit side by
-   side at this width.
+   Mobile — same pinned horizontal track as desktop.
+   Each card is a clipped, fixed-height window; its
+   content translates vertically into view first, and
+   only once fully read does scroll advance the track
+   to the next card (see Experience.jsx).
    ------------------------------------------------- */
 @media (max-width: 860px) {
   .exp__dots {
@@ -199,16 +200,30 @@
     gap: 10px;
   }
 
+  /* min-height alone lets the flex chain grow to fit the tallest card's
+     content, stretching every card to that same inflated height and
+     leaving nothing to clip. A hard height keeps the track's window
+     fixed to one screen so each card is actually clipped. */
+  .exp__viewport {
+    height: 100svh;
+  }
+
+  /* same reason as .exp__card below — without this the track (a flex item
+     of .exp__viewport) refuses to shrink below its tallest card's content
+     height, defeating the fixed viewport height above. */
+  .exp__track {
+    min-height: 0;
+  }
+
   .exp__card {
     align-items: flex-start;
+    overflow: hidden;
   }
 
   .exp__card-inner {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 8px 0 32px;
-    max-height: 100%;
-    overflow-y: auto;
   }
 
   .exp__card-watermark {

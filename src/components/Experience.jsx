@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap } from "../lib/gsap.js";
+import { gsap, ScrollTrigger } from "../lib/gsap.js";
 import { experience } from "../data/resume.js";
 import "./Experience.css";
 
@@ -13,15 +13,6 @@ export default function Experience() {
   useGSAP(
     () => {
       const cards = gsap.utils.toArray(".exp__card");
-
-      // One card fully in focus at a time, neighbors dimmed and slightly
-      // scaled down. Vertical scroll drives the horizontal track on every
-      // viewport size — the card layout switches to a stacked column on
-      // small screens (see CSS) so it still fits.
-      gsap.set(cards, {
-        opacity: (i) => (i === 0 ? 1 : 0.25),
-        scale: (i) => (i === 0 ? 1 : 0.92),
-      });
 
       let active = 0;
       const focus = (index) => {
@@ -37,34 +28,124 @@ export default function Experience() {
         });
       };
 
-      const getDistance = () =>
-        track.current.scrollWidth - track.current.parentElement.offsetWidth;
+      const mm = gsap.matchMedia();
 
-      const tween = gsap.to(track.current, {
-        x: () => -getDistance(),
-        ease: "none",
-        scrollTrigger: {
+      // Desktop/tablet: vertical scroll drives a pinned horizontal track,
+      // one card fully in focus at a time.
+      mm.add("(min-width: 861px)", () => {
+        gsap.set(cards, {
+          opacity: (i) => (i === 0 ? 1 : 0.25),
+          scale: (i) => (i === 0 ? 1 : 0.92),
+        });
+        active = 0;
+
+        const getDistance = () =>
+          track.current.scrollWidth - track.current.parentElement.offsetWidth;
+
+        const tween = gsap.to(track.current, {
+          x: () => -getDistance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section.current,
+            start: "top top",
+            end: () => `+=${getDistance() * 1.15}`,
+            scrub: 0.7,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            snap: {
+              snapTo: 1 / (COUNT - 1),
+              duration: { min: 0.2, max: 0.5 },
+              ease: "power1.inOut",
+            },
+            onUpdate: (self) => {
+              focus(Math.round(self.progress * (COUNT - 1)));
+            },
+          },
+        });
+
+        return () => tween.scrollTrigger?.kill();
+      });
+
+      // Mobile: same pinned horizontal track as desktop, but each card is a
+      // clipped window — scrolling first reveals that card's content top to
+      // bottom (via an inner translateY), and only once it's fully read does
+      // scrolling continue on to slide the track to the next card.
+      mm.add("(max-width: 860px)", () => {
+        gsap.set(cards, {
+          opacity: (i) => (i === 0 ? 1 : 0.25),
+          scale: (i) => (i === 0 ? 1 : 0.92),
+        });
+        active = 0;
+
+        const HORIZONTAL_STEP = 350; // scroll "weight" given to each card-to-card slide
+
+        const tl = gsap.timeline();
+        const transitions = []; // {start, end} time ranges spent sliding between cards
+        const focusStarts = [0]; // time at which each card becomes the focused one
+
+        const BOTTOM_BUFFER = 220; // extra breathing room so the last line never sits flush on the clip edge
+
+        cards.forEach((card, i) => {
+          const inner = card.querySelector(".exp__card-inner");
+          const maxScroll = () => {
+            const raw = inner.scrollHeight - card.clientHeight;
+            return raw > 0 ? raw + BOTTOM_BUFFER : 0;
+          };
+          const readDistance = Math.max(maxScroll(), 40);
+
+          tl.to(inner, { y: () => -maxScroll(), ease: "none", duration: readDistance });
+
+          if (i < COUNT - 1) {
+            const start = tl.duration();
+            tl.to(track.current, {
+              x: () => -(i + 1) * track.current.parentElement.offsetWidth,
+              ease: "none",
+              duration: HORIZONTAL_STEP,
+            });
+            transitions.push({ start, end: start + HORIZONTAL_STEP });
+            focusStarts.push(start + HORIZONTAL_STEP / 2);
+          }
+        });
+
+        const totalDuration = tl.duration();
+
+        const st = ScrollTrigger.create({
+          animation: tl,
           trigger: section.current,
           start: "top top",
-          end: () => `+=${getDistance() * 1.15}`,
+          end: () => `+=${totalDuration}`,
           scrub: 0.7,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          snap: {
-            snapTo: 1 / (COUNT - 1),
-            duration: { min: 0.2, max: 0.5 },
-            ease: "power1.inOut",
+          snap: (value) => {
+            const t = value * totalDuration;
+            for (const zone of transitions) {
+              if (t > zone.start && t < zone.end) {
+                const mid = (zone.start + zone.end) / 2;
+                return (t < mid ? zone.start : zone.end) / totalDuration;
+              }
+            }
+            return value;
           },
           onUpdate: (self) => {
-            focus(Math.round(self.progress * (COUNT - 1)));
+            const t = self.progress * totalDuration;
+            let idx = 0;
+            for (let i = focusStarts.length - 1; i >= 0; i--) {
+              if (t >= focusStarts[i]) {
+                idx = i;
+                break;
+              }
+            }
+            focus(idx);
           },
-        },
+        });
+
+        return () => st.kill();
       });
 
-      return () => {
-        tween.scrollTrigger?.kill();
-      };
+      return () => mm.revert();
     },
     { scope: section }
   );

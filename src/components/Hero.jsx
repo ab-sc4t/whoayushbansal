@@ -24,28 +24,12 @@ export default function Hero() {
         .from(".hero__actions .btn", { opacity: 0, y: 12, duration: 0.5, stagger: 0.08 }, "-=0.4")
         .from(".hero__stat", { opacity: 0, y: 14, duration: 0.5, stagger: 0.08 }, "-=0.3")
         .from(".hero__scrollcue", { opacity: 0, duration: 0.6 }, "-=0.2");
-
-      // subtle parallax on the big background label
-      gsap.to(".hero__ghost", {
-        yPercent: 20,
-        ease: "none",
-        scrollTrigger: {
-          trigger: root.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
     },
     { scope: root }
   );
 
   return (
     <section id="top" className="hero" ref={root}>
-      <span className="hero__ghost mono" aria-hidden="true">
-        BACKEND
-      </span>
-
       <div className="container hero__inner">
         <p className="eyebrow hero__eyebrow">
           {profile.title} — {profile.focus}

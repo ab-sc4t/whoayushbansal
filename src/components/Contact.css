@@ -31,6 +31,11 @@
   padding: 22px 20px 22px 20px;
   border-bottom: 1px solid var(--line);
   transition: color 0.25s ease;
+  min-width: 0;
+}
+
+.contact__link span:last-child {
+  overflow-wrap: break-word;
 }
 
 .contact__link:not(:last-child) {
