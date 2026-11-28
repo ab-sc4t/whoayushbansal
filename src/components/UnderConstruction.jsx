@@ -12,7 +12,7 @@ function UnderConstruction() {
           src="/career-under-construction.gif"
           alt="Animated construction site with a crane. Career under construction."
           width="800"
-          height="450"
+          height="412"
         />
 
         <a
