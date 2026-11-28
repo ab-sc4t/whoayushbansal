@@ -10,7 +10,7 @@ function UnderConstruction() {
         <img
           className="uc__gif"
           src="/career-under-construction.gif"
-          alt="Animated construction site with a crane. Career under construction."
+          alt="Animated construction site with a crane. Under construction."
           width="800"
           height="412"
         />
