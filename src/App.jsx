@@ -1,25 +1,10 @@
-import Nav from "./components/Nav.jsx";
-import Hero from "./components/Hero.jsx";
-import About from "./components/About.jsx";
-import Experience from "./components/Experience.jsx";
-import Skills from "./components/Skills.jsx";
-import Contact from "./components/Contact.jsx";
-import Footer from "./components/Footer.jsx";
+import UnderConstruction from "./components/UnderConstruction.jsx";
 
+// The full portfolio (Nav, Hero, About, Experience, Skills, Contact, Footer)
+// is still in src/components. To bring it back, restore the previous App.jsx
+// from git history.
 function App() {
-  return (
-    <>
-      <Nav />
-      <main>
-        <Hero />
-        <About />
-        <Experience />
-        <Skills />
-        <Contact />
-      </main>
-      <Footer />
-    </>
-  );
+  return <UnderConstruction />;
 }
 
 export default App;
